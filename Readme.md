@@ -32,6 +32,8 @@ Create a .env file in the root directory:
 GEMINI_API_KEY=
 SERP_API_KEY=
 
+edit .env in backend-laravel
+
 3. RUN
 -docker compose up -d --build
 
