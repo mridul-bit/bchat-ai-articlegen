@@ -1,0 +1,77 @@
+services:
+  # 1. Message Broker (The missing piece)
+  redis:
+    image: redis:alpine
+    container_name: bchat-redis
+    ports:
+      - "6379:6379"
+
+  # 2. Database
+  db:
+    image: postgres:15
+    container_name: bchat-db
+    environment:
+      POSTGRES_DB: beyondchats
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d beyondchats"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 3. Laravel API
+  laravel:
+    build: ./backend-laravel
+    container_name: bchat-laravel
+    command: >
+      sh -c "until php -r 'try { new PDO(\"pgsql:host=db;port=5432;dbname=beyondchats\", \"postgres\", \"password\"); exit(0); } catch (Exception $$e) { exit(1); }'; do
+               echo 'Waiting for Postgres...';
+               sleep 2;
+             done;
+             php artisan migrate --force && 
+             php artisan serve --host=0.0.0.0 --port=8000"
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db
+      REDIS_HOST: redis
+      DB_CONNECTION: pgsql
+      DB_PORT: 5432
+      DB_DATABASE: beyondchats
+      DB_USERNAME: postgres
+      DB_PASSWORD: password
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # 4. Node Worker (Phase 2: AI Processor)
+  worker:
+    build: ./worker-nodejs
+    container_name: bchat-worker
+    # Start the worker
+    command: >
+      sh -c "sleep 10; 
+             echo ' Starting Initial Scrape...';
+             node scraper.js || echo 'Scraper Failed';
+             echo 'Scrape complete. Starting background worker...';
+             node processor.js || echo 'Processor Failed';"
+    environment:
+      REDIS_HOST: redis
+      LARAVEL_URL: http://laravel:8000
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      SERP_API_KEY: ${SERP_API_KEY}
+    depends_on:
+      - redis
+      - laravel
+
+  # 5. React Frontend
+  frontend:
+    build: ./frontend-react
+    container_name: bchat-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api

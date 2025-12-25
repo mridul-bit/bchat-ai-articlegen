@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .app-container {
+    @apply min-h-screen bg-[#f8fafc] py-12 px-4 sm:px-6 lg:px-8 font-sans;
+  }
+
+  .header-section {
+    @apply max-w-3xl mx-auto text-center mb-16;
+  }
+
+  .main-title {
+    @apply text-4xl font-light tracking-tight text-slate-900 sm:text-5xl mb-4;
+  }
+
+  .sub-title {
+    @apply text-lg text-slate-500 font-medium uppercase tracking-widest;
+  }
+
+  /* Article Card Design */
+  .article-card {
+    @apply max-w-6xl mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden mb-12 transition-all duration-300 hover:shadow-md;
+  }
+
+  .card-header {
+    @apply px-8 py-6 border-b border-slate-100 bg-white;
+  }
+
+  .card-grid {
+    @apply grid grid-cols-1 md:grid-cols-2;
+  }
+
+  /* Content Columns */
+  .content-col {
+    @apply p-8 lg:p-10 h-[500px] overflow-y-auto custom-scrollbar;
+  }
+
+  .badge-original {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 mb-6;
+  }
+
+  .badge-enhanced {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-600 mb-6;
+  }
+
+  .article-body {
+    @apply text-slate-700 leading-relaxed text-sm lg:text-base whitespace-pre-line;
+  }
+
+  /* Loading State */
+  .ai-loader {
+    @apply flex flex-col items-center justify-center h-full space-y-4 text-slate-400 italic;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    @apply w-1;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-slate-200 rounded;
+  }
+}
